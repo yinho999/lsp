@@ -1,10 +1,10 @@
 use rhai_hir::Hir;
 use rhai_rowan::Parser;
 
-// `testdata/versions/v1-10-0/typed_constants_variables.d.rhai`
+// `testdata/versions/v1-10/typed_constants_variables.d.rhai`
 #[test]
 fn test_typed_constants_variables() {
-    let typed_constants_variables = include_str!("../../../../testdata/versions/v1-10-0/typed_constants_variables.d.rhai");
+    let typed_constants_variables = include_str!("../../../../testdata/versions/v1-10/typed_constants_variables.d.rhai");
     let def = Parser::new(typed_constants_variables).parse_def();
     assert!(def.errors.is_empty(), "{:#?}", def);
     // Hir test

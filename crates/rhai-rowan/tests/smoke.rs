@@ -41,10 +41,10 @@ use test_case::test_case;
 #[test_case("string_escape", include_str!("../../../testdata/valid/string_escape.rhai"))]
 #[test_case("template", include_str!("../../../testdata/valid/template.rhai"))]
 #[test_case("unary_ops", include_str!("../../../testdata/valid/unary_ops.rhai"))]
-#[test_case("v1_9_0_switch_duplicate", include_str!("../../../testdata/versions/v1-9-0/switch-duplicate.rhai"))]
-#[test_case("v1_9_0_switch_multi_values", include_str!("../../../testdata/versions/v1-9-0/switch-multi-values.rhai"))]
-#[test_case("v1_9_0_module_doc", include_str!("../../../testdata/versions/v1-9-0/module-doc.rhai"))]
-#[test_case("v1_9_0_function_pointer_shorthand", include_str!("../../../testdata/versions/v1-9-0/function-pointer-shorthand.rhai"))]
+#[test_case("v1_9_switch_duplicate", include_str!("../../../testdata/versions/v1-9/switch-duplicate.rhai"))]
+#[test_case("v1_9_switch_multi_values", include_str!("../../../testdata/versions/v1-9/switch-multi-values.rhai"))]
+#[test_case("v1_9_module_doc", include_str!("../../../testdata/versions/v1-9/module-doc.rhai"))]
+#[test_case("v1_9_function_pointer_shorthand", include_str!("../../../testdata/versions/v1-9/function-pointer-shorthand.rhai"))]
 fn parse_valid(name: &str, src: &str) {
     let parse = Parser::new(src)
         // This operator does not actually exist among the scripts.
@@ -76,7 +76,7 @@ fn parse_valid(name: &str, src: &str) {
     // );
 }
 
-#[test_case("v1_9_0_reserved_left_right_pipe", include_str!("../../../testdata/versions/v1-9-0/reserved-left-right-pipe.rhai"))]
+#[test_case("v1_9_0_reserved_left_right_pipe", include_str!("../../../testdata/versions/v1-9/reserved-left-right-pipe.rhai"))]
 fn parse_invalid(name: &str, src: &str) {
     let parse = Parser::new(src)
         // This operator does not actually exist among the scripts.
