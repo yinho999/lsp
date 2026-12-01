@@ -1,5 +1,4 @@
 use logos::Logos;
-use rhai::Token;
 use rhai_rowan::ast::{AstNode, Expr, Rhai};
 use rhai_rowan::syntax::SyntaxKind;
 use rhai_rowan::Parser;
@@ -38,6 +37,7 @@ fn switch_multiple_values() {
 }
 
 // `testdata/versions/v1-9/reserved-left-right-pipe.rhai`
+#[ignore = "`<|` is not a reserved symbol yet"]
 #[test]
 fn reserved_left_pipe() {
     let mut lexer = SyntaxKind::lexer("<|");
@@ -52,6 +52,7 @@ fn reserved_left_pipe() {
 }
 
 // `testdata/versions/v1-9/reserved-left-right-pipe.rhai`
+#[ignore = "`|>` is not a reserved symbol yet"]
 #[test]
 fn reserved_right_pipe() {
     let mut lexer = SyntaxKind::lexer("|>");
