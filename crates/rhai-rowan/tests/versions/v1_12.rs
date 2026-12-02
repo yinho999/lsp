@@ -1,5 +1,7 @@
+use logos::Logos;
 use rhai_rowan::ast::{AstNode, Expr, Rhai};
 use rhai_rowan::Parser;
+use rhai_rowan::syntax::SyntaxKind;
 
 // `testdata/versions/v1-12/not_in.rhai`
 #[test]
@@ -25,6 +27,17 @@ fn test_not_in() {
     };
     assert_eq!(not_in.op_token().map(|t| t.text().to_string()).as_deref(), Some("!in"));
 }
+
+#[ignore = "`!in` is not a reserved symbol yet"]
+#[test]
+fn reserve_not_in() {
+    let mut lexer = SyntaxKind::lexer("!in");
+    let first = lexer.next();
+    let second = lexer.next();
+    assert!(first.is_some());
+    assert_eq!(second, None, "First syntax kind: {first:?}, Second syntax kind: {second:?}");
+}
+
 
 // `testdata/versions/v1-12/array_filter.rhai`
 #[test]
