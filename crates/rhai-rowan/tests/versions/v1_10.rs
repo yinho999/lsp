@@ -1,4 +1,3 @@
-use rhai_rowan::ast::{AstNode, Rhai};
 use rhai_rowan::Parser;
 
 #[test]
