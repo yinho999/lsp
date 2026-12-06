@@ -1,5 +1,7 @@
+use rowan::SyntaxToken;
 use rhai_rowan::ast::{AstNode, Expr, Rhai};
 use rhai_rowan::Parser;
+use rhai_rowan::syntax::SyntaxKind;
 
 #[test]
 fn test_number_min() {
@@ -22,10 +24,7 @@ fn test_number_min() {
         panic!("expression should be `1.min`");
     };
     // `1.min`
-    let Some(Expr::Ident(method)) = inner_expr.rhs() else {
-        panic!("method should be an identifier");
-    };
-    assert_eq!(method.ident_token().map(|t| t.text().to_string()).as_deref(), Some("min"));
+    assert_eq!(expr_ident_text(inner_expr.rhs()).as_deref(), Some("min"));
     let expr_args: Vec<Expr> = expr_call.arg_list().expect("find arguments").arguments().collect();
     let [Expr::Lit(literal)] = expr_args.as_slice() else {
         panic!("find function need one arguments, got {expr_args:#?}");
@@ -56,14 +55,65 @@ fn test_number_max() {
         panic!("expression should be `1.max`");
     };
     // `1.max`
-    let Some(Expr::Ident(method)) = inner_expr.rhs() else {
-        panic!("method should be an identifier");
-    };
-    assert_eq!(method.ident_token().map(|t| t.text().to_string()).as_deref(), Some("max"));
+    assert_eq!(expr_ident_text(inner_expr.rhs()).as_deref(), Some("max"));
     let expr_args: Vec<Expr> = expr_call.arg_list().expect("find arguments").arguments().collect();
     let [Expr::Lit(literal)] = expr_args.as_slice() else {
         panic!("find function need one arguments, got {expr_args:#?}");
     };
     let value = literal.lit().expect("find literal token").lit_token().expect("Should have a token").text().parse::<i64>().unwrap();
     assert_eq!(value, 2);
+}
+
+
+fn expr_ident_text(expr: Option<Expr>) -> Option<String> {
+    match expr {
+        Some(Expr::Ident(ident)) => ident.ident_token().map(|t| t.text().to_string()),
+        _ => None,
+    }
+}
+#[test]
+fn test_complex_indexing_doting_chains() {
+    let script = "a[b][c[d]].e";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+    let rhai = Rhai::cast(parse.into_syntax()).unwrap();
+    let mut stmt = rhai.statements();
+    let expr = stmt.next().unwrap().item().expect("an item")
+        .expr()
+        .expect("an expression");
+    // Binary(a[b][c[d]], e)
+    let Expr::Binary(expr_binary ) = expr else {
+        panic!("expected a expression binary, got {expr:#?}");
+    };
+    let lhs = expr_binary.lhs().expect("find a[b][c[d]]");
+    let op = expr_binary.op_token();
+    match op {
+        Some(Token) => {
+            assert_eq!(Token.text(), ".");
+        },
+        _ => panic!("expected dot token, got {op:#?}"),
+    }
+    let rhs = expr_binary.rhs();
+    assert_eq!(expr_ident_text(rhs).as_deref(), Some("e"));
+
+    // Index(Index(a,b),Index(c,d))
+    let Expr::Index(expr_index) = lhs else {
+        panic!("expected a expression index, got {lhs:#?}");
+    };
+    // a[b]
+    let Some(Expr::Index(a_b)) = expr_index.base() else {
+        panic!("base should be `a[b]`, got {:#?}", expr_index.base());
+    };
+    assert_eq!(expr_ident_text(a_b.base()).as_deref(), Some("a"));
+    assert_eq!(expr_ident_text(a_b.index()).as_deref(), Some("b"));
+
+    // [c[d]]
+    let Some(Expr::Index(c_d)) = expr_index.index() else {
+        panic!("index should be `c[d]`, got {:#?}", expr_index.index());
+    };
+    assert_eq!(expr_ident_text(c_d.base()).as_deref(), Some("c"));
+    assert_eq!(expr_ident_text(c_d.index()).as_deref(), Some("d"));
 }
