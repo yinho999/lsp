@@ -155,7 +155,29 @@ fn test_proper_parse_error() {
     assert!(parse.errors.is_empty(), "{:#?}", parse);
     let engine = rhai::Engine::new();
     let result = catch_unwind(AssertUnwindSafe(|| engine.compile(script)));
-    assert!(result.is_ok(), "Rhai panicked instead of returning a parse error");
+    assert!(
+        result.is_ok(),
+        "Rhai panicked instead of returning a parse error"
+    );
     assert!(result.unwrap().is_err(), "Rhai should reject this script");
 }
 
+#[test]
+fn test_expression_parses_correctly() {
+    let script = "!inside";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+    let rhai = Rhai::cast(parse.into_syntax()).unwrap();
+    let mut stmt = rhai.statements();
+    let expr = stmt.next().unwrap().item().expect("an item").expr()
+        .expect("an expression");
+    // Unary(!inside)
+    let Expr::Unary(unary) = expr else {
+        panic!("expected a express unary, got {expr:#?}");
+    };
+    assert_eq!(unary.syntax().text(), "!inside");
+}
