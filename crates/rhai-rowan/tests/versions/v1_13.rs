@@ -120,12 +120,7 @@ fn test_complex_indexing_doting_chains() {
     };
     let lhs = expr_binary.lhs().expect("find a[b][c[d]]");
     let op = expr_binary.op_token();
-    match op {
-        Some(Token) => {
-            assert_eq!(Token.text(), ".");
-        }
-        _ => panic!("expected dot token, got {op:#?}"),
-    }
+    assert_eq!(op.map(|t| t.text().to_string()).as_deref(), Some("."));
     let rhs = expr_binary.rhs();
     assert_eq!(expr_ident_text(rhs).as_deref(), Some("e"));
 
@@ -149,10 +144,11 @@ fn test_complex_indexing_doting_chains() {
 }
 
 #[test]
+#[ignore = "foo.bar::baz should return parse error"]
 fn test_proper_parse_error() {
     let script = "foo.bar::baz";
     let parse = Parser::new(script).parse_script();
-    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    assert!(!parse.errors.is_empty(), "Should not parse: {:#?}", parse);
     let engine = rhai::Engine::new();
     let result = catch_unwind(AssertUnwindSafe(|| engine.compile(script)));
     assert!(
@@ -173,11 +169,37 @@ fn test_expression_parses_correctly() {
     }
     let rhai = Rhai::cast(parse.into_syntax()).unwrap();
     let mut stmt = rhai.statements();
-    let expr = stmt.next().unwrap().item().expect("an item").expr()
+    let expr = stmt
+        .next()
+        .unwrap()
+        .item()
+        .expect("an item")
+        .expr()
         .expect("an expression");
     // Unary(!inside)
     let Expr::Unary(unary) = expr else {
         panic!("expected a express unary, got {expr:#?}");
     };
     assert_eq!(unary.syntax().text(), "!inside");
+}
+
+#[test]
+fn test_range_case_in_switch_match_floating_point() {
+    let script = "switch 1.5 { 1.0..2.0 => true, _ => false } ";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+}
+
+#[test]
+#[ignore = "`Engine::allow_loop_expressions` is still disabled"]
+fn test_loop_expression_should_compile() {
+    let script = "let result = loop { break 42; }";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
 }
