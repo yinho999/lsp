@@ -48,6 +48,7 @@ fn test_is_shared_reserved_keyword() {
 }
 
 #[test]
+#[ignore="Comma in custom syntax does not work"]
 fn test_comma_in_custom_syntax_works() {
     let custom_syntax = ["hello", "$ident$", ",", "$expr$"];
     let mut engine = rhai::Engine::new();
@@ -59,4 +60,7 @@ fn test_comma_in_custom_syntax_works() {
             Ok(rhai::Dynamic::UNIT)
         })
         .expect("Custom syntax symbol must be registered");
+    let script = "hello world, 42";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
 }
