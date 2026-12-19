@@ -1,4 +1,3 @@
-use rhai_rowan::ast::{AstNode, Rhai};
 use rhai_rowan::Parser;
 
 #[test]
@@ -27,24 +26,11 @@ fn test_expression_parse_correctly() {
 #[test]
 #[ignore="`is_shared` is not added to reserved keywords"]
 fn test_is_shared_reserved_keyword() {
-    let scripts = ["let is_shared = 1;", "is_shared(1);"];
-    for script in scripts {
-        let parse = Parser::new(script).parse_script();
-        assert!(parse.errors.is_empty());
-        let rhai = Rhai::cast(parse.into_syntax()).unwrap();
-        let expr = rhai
-            .statements()
-            .next()
-            .unwrap()
-            .item()
-            .unwrap()
-            .expr()
-            .unwrap();
-        assert!(
-            expr.syntax().kind().is_reserved_keyword(),
-            "Syntax {script} is not reserved keyword"
-        );
-    }
+    let script = "let is_shared = 1;";
+
+    let parse = Parser::new(script).parse_script();
+    assert!(!parse.errors.is_empty(), "parser should not parse");
+    assert!(rhai::Engine::new().compile(script).is_err(), "Rhai should reject this script");
 }
 
 #[test]
