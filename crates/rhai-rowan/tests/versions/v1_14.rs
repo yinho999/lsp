@@ -64,3 +64,25 @@ fn test_comma_in_custom_syntax_works() {
     let parse = Parser::new(script).parse_script();
     assert!(parse.errors.is_empty(), "{:#?}", parse);
 }
+
+
+#[test]
+#[ignore="`export $ident` expect `as $ident` after"]
+fn test_shadow_variable_export() {
+    let script = r#"let x = 1; export x; let x = 2; export x;"#;
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+}
+
+#[test]
+fn test_shadow_constant_optimize() {
+    let script = "const X = 1; const X = 1 + 1 + 1; X";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+}

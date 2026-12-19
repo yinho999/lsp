@@ -9,7 +9,8 @@
     clippy::cast_lossless,
     clippy::module_name_repetitions,
     clippy::single_match_else,
-    clippy::option_option
+    clippy::option_option,
+    clippy::iter_skip_zero,
 )]
 
 pub mod ast;
