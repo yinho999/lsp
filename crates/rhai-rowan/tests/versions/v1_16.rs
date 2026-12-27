@@ -23,3 +23,15 @@ fn test_exit_function() {
     let parse = Parser::new(script).parse_script();
     assert!(parse.errors.is_empty(), "{:#?}", parse);
 }
+
+#[test]
+fn test_zip_function_on_arrays() {
+    let script = include_str!("../../../../testdata/versions/v1-16/zip.rhai");
+
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("Not valid Rhai: {err}");
+    }
+
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+}
