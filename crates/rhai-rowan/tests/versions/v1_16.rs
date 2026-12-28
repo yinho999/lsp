@@ -69,3 +69,16 @@ fn test_this_panic_first_param_in_namespace_qualified_fn_call() {
         .run_ast(&main_ast)
         .expect("Failed to run main script");
 }
+
+#[test]
+fn test_min_max_integer_strings_character() {
+    let int_script = include_str!("../../../../testdata/versions/v1-16/min_max_int.rhai");
+    let str_script = include_str!("../../../../testdata/versions/v1-16/min_max_str.rhai");
+    let char_script = include_str!("../../../../testdata/versions/v1-16/min_max_char.rhai");
+    let engine = rhai::Engine::new();
+    for script in [int_script, str_script, char_script] {
+        let parse = Parser::new(script).parse_script();
+        assert!(parse.errors.is_empty(), "{:#?}", parse);
+        assert!(engine.eval::<bool>(script).unwrap(), "{script}");
+    }
+}
