@@ -1,6 +1,6 @@
 use logos::Logos;
 use rhai::{module_resolvers::StaticModuleResolver, Module, Scope};
-use rhai_rowan::{ast::Rhai, syntax::SyntaxKind, Parser};
+use rhai_rowan::{syntax::SyntaxKind, Parser};
 #[test]
 #[ignore = "`exit` still tokenized as KW_EXIT instead of IDENT"]
 fn test_exit_no_longer_reserved() {
@@ -17,6 +17,18 @@ fn test_exit_no_longer_reserved() {
 fn test_exit_function() {
     let script = include_str!("../../../../testdata/versions/v1-16/exit.rhai");
 
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("Not valid Rhai: {err}");
+    }
+
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+}
+
+#[test]
+#[ignore = "`exit` is still treated as a reserved keyword"]
+fn test_exit_identifer() {
+    let script = include_str!("../../../../testdata/versions/v1-16/exit_identifier.rhai");
     if let Err(err) = rhai::Engine::new().compile(script) {
         panic!("Not valid Rhai: {err}");
     }
