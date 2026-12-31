@@ -1,6 +1,7 @@
 use rhai_rowan::ast::{AstNode, Expr, Rhai};
 use rhai_rowan::Parser;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use rhai_rowan::syntax::SyntaxKind::{OP_ADD_ASSIGN, OP_ASSIGN, OP_OR_ASSIGN, OP_RANGE, OP_RANGE_INCLUSIVE};
 
 #[test]
 fn test_number_min() {
@@ -249,7 +250,6 @@ fn test_op_assign_to_bit_flags_shape() {
     let parse = Parser::new("x[0] |= true; x[1..3] += 1; x[1..=3] = 7;").parse_script();
     assert!(parse.errors.is_empty(), "{:#?}", parse);
     let rhai = Rhai::cast(parse.into_syntax()).unwrap();
-    use rhai_rowan::syntax::SyntaxKind::*;
     // (assignment op, range op inside `[..]`; None = plain bit index)
     let expected = [
         (OP_OR_ASSIGN, None),

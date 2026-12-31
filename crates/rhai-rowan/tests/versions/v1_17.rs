@@ -1,4 +1,5 @@
 use logos::Logos;
+use rhai_rowan::ast::{AstNode, Expr, Rhai};
 use rhai_rowan::syntax::SyntaxKind;
 use rhai_rowan::Parser;
 
@@ -72,4 +73,53 @@ fn test_whitespace_not_in_whatwg() {
         );
         assert!(lexer.next().is_none());
     }
+}
+
+#[test]
+#[ignore = "Parser unable to parse unterminated comment"]
+fn test_unterminated_comment() {
+    // https://github.com/rhaiscript/rhai/blob/f97fbcb69c68ae3859f51ccd49e41256615c3644/tests/comments.rs#L28
+    let scripts = ["fn/*", "/**\n\u{1680}  */"];
+    for script in scripts {
+        let parse = Parser::new(script).parse_script();
+        assert!(parse.errors.is_empty(), "{:#?}", parse);
+        if let Err(err) = rhai::Engine::new().compile(script) {
+            panic!("not valid Rhai: {err}");
+        }
+    }
+}
+#[test]
+fn test_deeply_nested_right_associated_operators() {
+    // 2 ** (3 ** 2)
+    let script = "2 ** 3 ** 2";
+    let parse = Parser::new(script).parse_script();
+    assert!(parse.errors.is_empty(), "{:#?}", parse);
+    if let Err(err) = rhai::Engine::new().compile(script) {
+        panic!("not valid Rhai: {err}");
+    }
+    let rhai = Rhai::cast(parse.into_syntax()).unwrap();
+    let stmt = rhai.statements().next().unwrap();
+    let Some(Expr::Binary(binary_expr)) = stmt.item().and_then(|i| i.expr()) else { panic!("{stmt:#?}") };
+    let token  = binary_expr.op_token().expect("Expected ** as token");
+    assert_eq!(token.text() , "**");
+    // 2
+    let Some(Expr::Lit(lit_expr)) = binary_expr.lhs() else { panic!("Expect binary expression has lhs") };
+    let lit_token= lit_expr.lit().unwrap().lit_token().unwrap();
+    assert_eq!( lit_token.text(), "2");
+
+    // (3**2)
+    let Some(Expr::Binary(binary_expr)) = binary_expr.rhs()  else { panic!("{stmt:#?}") };
+    // **
+    let token  = binary_expr.op_token().expect("Expected ** as token");
+    assert_eq!(token.text() , "**");
+
+    // 3
+    let Some(Expr::Lit(lit_expr)) = binary_expr.lhs() else { panic!("Expect binary expression has lhs") };
+    let lit_token= lit_expr.lit().unwrap().lit_token().unwrap();
+    assert_eq!( lit_token.text(), "3");
+
+    // 2
+    let Some(Expr::Lit(lit_expr)) = binary_expr.rhs() else { panic!("Expect binary expression has lhs") };
+    let lit_token= lit_expr.lit().unwrap().lit_token().unwrap();
+    assert_eq!( lit_token.text(), "2");
 }
